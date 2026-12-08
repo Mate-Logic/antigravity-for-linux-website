@@ -96,218 +96,271 @@ const v2Release = await fetchLatestRelease(APP_REPO);
 const v2Arm = v2Release.arches.aarch64;
 
 const ideRelease = await fetchLatestRelease('Mate-Logic/AntigravityIDE-AppImage');
+
+const CLI_COMMAND = 'curl -fsSL https://antigravity.google/cli/install.sh | bash';
+
+type Text = { key: string; text: string };
+
+// Las tres tarjetas comparten exactamente la misma estructura (7 filas alineadas con
+// subgrid), así que todas se generan desde estos datos y nunca quedan desparejas.
+const cards = [
+  {
+    id: 'v2',
+    theme: {
+      card: 'border-purple-800/50 from-[#120d1c] to-[#0c0a12] hover:border-purple-600/60',
+      icon: 'bg-purple-950/80 border-purple-700/50',
+      accent: 'text-purple-400 hover:text-purple-300',
+      box: 'bg-[#090710] border-purple-950/80',
+      inner: 'bg-[#05040a] border-purple-950 text-purple-200',
+      value: 'text-purple-300',
+      copy: 'bg-purple-950/80 hover:bg-purple-800/80 text-purple-200 border-purple-700/60',
+      button: 'bg-purple-600 hover:bg-purple-500 shadow-purple-600/30',
+      link: 'hover:text-purple-300',
+    },
+    icon: 'images/Google-Antigravity-Icon-White.png',
+    badges: [
+      { key: 'v2-tag', text: 'Desktop Agent', cls: 'bg-purple-950 text-purple-300 border-purple-700/60' },
+      { key: 'v2-official', text: 'Official Google', cls: 'bg-emerald-950 text-emerald-400 border-emerald-800/50' },
+    ],
+    title: 'Antigravity 2.0',
+    version: v2Release.version,
+    versionUrl: v2Release.releaseUrl,
+    meta: { key: 'published-label', text: 'Published on', date: v2Release.builtOn },
+    desc: {
+      key: 'v2-desc',
+      text: "Standalone AI desktop agent application (Non-IDE) for Linux. Google's official AppImage, mirrored with zsync update support so Gear Lever and AppImageUpdate keep it up to date.",
+    },
+    specs: [
+      { label: { key: 'format-label', text: 'Format' }, value: '.AppImage' },
+      { label: { key: 'arch-label', text: 'Architecture' }, value: v2Arm ? 'x86_64 + ARM64' : 'x86_64 (64-bit)' },
+    ],
+    box: { label: { key: 'sha256-x64-label', text: 'SHA-256 (x86_64)' }, icon: 'shield', value: v2Release.sha256 },
+    details: {
+      title: { key: 'v2-source-title', text: 'Where does this AppImage come from?' },
+      body: {
+        key: 'v2-source-desc',
+        text: "Google publishes this AppImage on its servers but doesn't link it on its download page. The AntigravityApp-AppImage repository downloads it from Google every few hours and only writes the update information into it; the application itself stays byte-for-byte Google's. Each release lists the checksums of Google's original files.",
+      },
+      link: { key: 'repo-link', text: 'View the repository on GitHub', href: `https://github.com/${APP_REPO}` },
+    },
+    primary: {
+      href: v2Release.downloadUrl,
+      icon: 'download',
+      label: { key: 'download-btn', text: `Download v${v2Release.version} (x64)` },
+      version: v2Release.version,
+    },
+    secondary: v2Arm
+      ? { key: 'v2-arm', text: 'Download for ARM64 (aarch64)', href: v2Arm.downloadUrl }
+      : { key: 'release-link', text: 'Release notes and checksums', href: v2Release.releaseUrl },
+  },
+  {
+    id: 'ide',
+    theme: {
+      card: 'border-zinc-800/80 from-[#0e0e12] to-[#08080a] hover:border-blue-600/50',
+      icon: 'bg-blue-950/60 border-blue-800/40',
+      accent: 'text-blue-400 hover:text-blue-300',
+      box: 'bg-[#050507] border-zinc-800/80',
+      inner: 'bg-[#030304] border-zinc-900 text-zinc-300',
+      value: 'text-zinc-300',
+      copy: 'bg-blue-950/80 hover:bg-blue-800/80 text-blue-200 border-blue-700/60',
+      button: 'bg-[#0066ff] hover:bg-blue-500 shadow-blue-600/20',
+      link: 'hover:text-blue-300',
+    },
+    icon: 'images/Google-Antigravity-Icon-Full-Color.png',
+    badges: [
+      { key: 'ide-tag', text: 'Full IDE', cls: 'bg-blue-950 text-blue-400 border-blue-800/60' },
+      { key: 'ide-community', text: 'Community build', cls: 'bg-zinc-900 text-zinc-400 border-zinc-700/60' },
+    ],
+    title: 'Antigravity IDE',
+    version: ideRelease.version,
+    versionUrl: ideRelease.releaseUrl,
+    meta: { key: 'built-label', text: 'Built on', date: ideRelease.builtOn },
+    desc: {
+      key: 'ide-desc',
+      text: "Complete development environment for Linux. Google doesn't ship an AppImage of the IDE, so the community builds this 64-bit portable AppImage from Google's official Linux release.",
+    },
+    specs: [
+      { label: { key: 'format-label', text: 'Format' }, value: '.AppImage' },
+      { label: { key: 'arch-label', text: 'Architecture' }, value: 'x86_64 (64-bit)' },
+    ],
+    box: { label: { key: 'sha256-x64-label', text: 'SHA-256 (x86_64)' }, icon: 'shield', value: ideRelease.sha256 },
+    details: {
+      title: { key: 'ide-source-title', text: 'How is this AppImage built?' },
+      body: {
+        key: 'ide-source-desc',
+        text: "Google doesn't publish an AppImage of the IDE. The AntigravityIDE-AppImage repository packages Google's official Linux release as an AppImage with zsync update information, so Gear Lever and AppImageUpdate can update it. Each release lists its checksums.",
+      },
+      link: { key: 'repo-link', text: 'View the repository on GitHub', href: 'https://github.com/Mate-Logic/AntigravityIDE-AppImage' },
+    },
+    primary: {
+      href: ideRelease.downloadUrl,
+      icon: 'download',
+      label: { key: 'download-btn', text: `Download v${ideRelease.version} (x64)` },
+      version: ideRelease.version,
+    },
+    secondary: { key: 'release-link', text: 'Release notes and checksums', href: ideRelease.releaseUrl },
+  },
+  {
+    id: 'cli',
+    theme: {
+      card: 'border-zinc-800/80 from-[#0d1410] to-[#080a08] hover:border-emerald-600/50',
+      icon: 'bg-emerald-950/60 border-emerald-800/40',
+      accent: 'text-emerald-400 hover:text-emerald-300',
+      box: 'bg-[#050806] border-emerald-950/80',
+      inner: 'bg-[#030403] border-emerald-950 text-zinc-200',
+      value: 'text-emerald-300',
+      copy: 'bg-emerald-950/80 hover:bg-emerald-800/80 text-emerald-200 border-emerald-700/60',
+      button: 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20',
+      link: 'hover:text-emerald-300',
+    },
+    icon: 'images/Antigravity_CLI.svg',
+    badges: [
+      { key: 'cli-kind', text: 'Command Line', cls: 'bg-emerald-950 text-emerald-300 border-emerald-700/60' },
+      { key: 'cli-tag', text: 'Official Google', cls: 'bg-emerald-950 text-emerald-400 border-emerald-800/50' },
+    ],
+    title: 'Antigravity CLI',
+    version: undefined,
+    versionUrl: undefined,
+    meta: { key: 'cli-meta', text: 'Installed from antigravity.google', date: undefined },
+    desc: {
+      key: 'cli-desc',
+      text: 'Official command-line interface for Linux. Direct installation via official Google script.',
+    },
+    specs: [
+      { label: { key: 'format-label', text: 'Format' }, value: 'install.sh' },
+      { label: { key: 'method-label', text: 'Method' }, value: 'curl | bash' },
+    ],
+    box: { label: { key: 'cli-cmd-label', text: 'Terminal command' }, icon: 'terminal', value: CLI_COMMAND },
+    details: {
+      title: { key: 'cli-source-title', text: 'What does this command do?' },
+      body: {
+        key: 'cli-source-desc',
+        text: "It downloads Google's official install script from antigravity.google and runs it with bash. You can read the script before running it.",
+      },
+      link: { key: 'cli-script-link', text: 'View the install script', href: 'https://antigravity.google/cli/install.sh' },
+    },
+    primary: {
+      copy: CLI_COMMAND,
+      icon: 'copy',
+      label: { key: 'cli-btn', text: 'Copy Command' },
+      version: undefined,
+    },
+    secondary: { key: 'docs-link', text: 'Official documentation', href: 'https://antigravity.google/docs' },
+  },
+];
+
+const ICONS: Record<string, string> = {
+  shield: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+  terminal: 'M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+  copy: 'M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3',
+  download: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4',
+};
 ---
 
 <div class="space-y-8">
-  <!-- Grid of Product Cards -->
+  <!-- Tarjetas: cada una ocupa 7 filas del grid padre (subgrid), así cada sección queda a la misma altura -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-    <!-- Card 1: Antigravity 2.0 (Desktop Agent - No-IDE) -->
-    <div class="border border-purple-800/50 rounded-2xl bg-gradient-to-b from-[#120d1c] to-[#0c0a12] p-6 space-y-6 shadow-2xl relative overflow-hidden flex flex-col justify-between group hover:border-purple-600/60 transition-all">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div class="w-12 h-12 rounded-xl bg-purple-950/80 border border-purple-700/50 flex items-center justify-center shrink-0 shadow-lg p-2 group-hover:scale-105 transition-transform">
-            <img src={`${import.meta.env.BASE_URL}images/Google-Antigravity-Icon-White.png`} alt="Antigravity 2.0 Logo" class="w-full h-full object-contain" />
+    {cards.map((card) => (
+      <article class={`row-span-7 grid grid-rows-subgrid gap-y-4 border rounded-2xl bg-gradient-to-b p-6 shadow-xl relative overflow-hidden group transition-all ${card.theme.card}`}>
+        <!-- 1. Ícono y etiquetas -->
+        <div class="flex items-start justify-between gap-3">
+          <div class={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 shadow-lg p-2 group-hover:scale-105 transition-transform ${card.theme.icon}`}>
+            <img src={`${import.meta.env.BASE_URL}${card.icon}`} alt={`${card.title} Logo`} class="w-full h-full object-contain" />
           </div>
-          <div class="flex flex-wrap items-center justify-end gap-1.5">
-            <span class="text-[10px] bg-purple-950 text-purple-300 border border-purple-700/60 px-2 py-0.5 rounded-full font-mono font-semibold whitespace-nowrap" data-i18n="v2-tag">Desktop Agent</span>
-            <span class="text-[9px] bg-emerald-950 text-emerald-400 border border-emerald-800/50 px-2 py-0.5 rounded-full font-mono font-medium whitespace-nowrap" data-i18n="v2-official">Official Google</span>
+          <div class="flex flex-col items-end gap-1.5 min-w-0">
+            {card.badges.map((badge) => (
+              <span class={`text-[10px] border px-2 py-0.5 rounded-full font-mono font-semibold whitespace-nowrap ${badge.cls}`} data-i18n={badge.key}>{badge.text}</span>
+            ))}
           </div>
         </div>
 
+        <!-- 2. Título y fecha -->
         <div>
           <h3 class="text-xl font-bold text-white tracking-tight">
-            Antigravity 2.0 <a href={v2Release.releaseUrl} class="text-purple-400 hover:text-purple-300" target="_blank" rel="noopener noreferrer">v{v2Release.version}</a>
+            {card.title}
+            {card.version && (
+              <a href={card.versionUrl} class={`ml-1.5 ${card.theme.accent}`} target="_blank" rel="noopener noreferrer">v{card.version}</a>
+            )}
           </h3>
           <p class="text-[10px] text-zinc-500 font-mono mt-1">
-            <span data-i18n="published-label">Published on</span> <time datetime={v2Release.builtOn}>{v2Release.builtOn}</time>
-            <span aria-hidden="true" class="mx-1">·</span><a href="https://antigravity.google/docs/changelog?tab=hub" class="hover:text-purple-300 underline" target="_blank" rel="noopener noreferrer">changelog</a>
-          </p>
-          <p class="text-xs text-zinc-400 mt-2 leading-relaxed" data-i18n="v2-desc">
-            Standalone AI desktop agent application (Non-IDE) for Linux. Google's official AppImage, mirrored with zsync update support so Gear Lever and AppImageUpdate keep it up to date.
+            <span data-i18n={card.meta.key}>{card.meta.text}</span>
+            {card.meta.date && <time class="ml-1" datetime={card.meta.date}>{card.meta.date}</time>}
           </p>
         </div>
 
-        <!-- Format, Architecture & Visible SHA-256 -->
-        <div class="space-y-2.5 font-mono text-xs pt-2">
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div class="bg-[#090710] border border-purple-950/80 p-2.5 rounded-lg">
-              <span class="text-zinc-500 block text-[10px] uppercase tracking-wider mb-0.5" data-i18n="format-label">Format</span>
-              <span class="text-purple-300 font-semibold font-mono">.AppImage</span>
-            </div>
-            <div class="bg-[#090710] border border-purple-950/80 p-2.5 rounded-lg">
-              <span class="text-zinc-500 block text-[10px] uppercase tracking-wider mb-0.5" data-i18n="arch-label">Architecture</span>
-              <span class="text-purple-300 font-semibold font-mono">{v2Arm ? 'x86_64 + ARM64' : 'x86_64 (64-bit)'}</span>
-            </div>
-          </div>
+        <!-- 3. Descripción -->
+        <p class="text-xs text-zinc-400 leading-relaxed" data-i18n={card.desc.key}>{card.desc.text}</p>
 
-          <div class="bg-[#090710] border border-purple-900/60 p-3 rounded-xl space-y-1.5 shadow-inner">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                </svg>
-                <span data-i18n="sha256-x64-label">SHA-256 (x86_64)</span>
-              </span>
-              <button 
-                data-copy="sha256-v2" 
-                data-hash={v2Release.sha256}
-                class="copy-btn text-[10px] bg-purple-950/80 hover:bg-purple-800/80 text-purple-200 border border-purple-700/60 px-2 py-1 rounded-md transition-colors flex items-center gap-1"
-              >
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002-2V7a2 2 0 002-2h2m0 0h2a2 2 0 012 2v1h-4V7a2 2 0 012-2zm2 5h4m-4 4h4m-4 4h4"></path>
-                </svg>
-                <span data-i18n="copy-btn-text">Copy</span>
-              </button>
+        <!-- 4. Formato y segundo dato -->
+        <div class="grid grid-cols-2 gap-2 font-mono text-[11px]">
+          {card.specs.map((spec) => (
+            <div class={`border p-2.5 rounded-lg min-w-0 ${card.theme.box}`}>
+              <span class="text-zinc-500 block text-[10px] uppercase tracking-wider mb-0.5" data-i18n={spec.label.key}>{spec.label.text}</span>
+              <span class={`font-semibold whitespace-nowrap ${card.theme.value}`}>{spec.value}</span>
             </div>
-            <div class="bg-[#05040a] p-2 rounded border border-purple-950 font-mono text-[10px] text-purple-200 break-all select-all leading-tight">
-              {v2Release.sha256}
-            </div>
-          </div>
-
-          <details class="bg-[#090710] border border-purple-950/80 p-3 rounded-xl font-sans group/source">
-            <summary class="text-[11px] text-purple-300 font-semibold cursor-pointer select-none" data-i18n="v2-source-title">Where does this AppImage come from?</summary>
-            <p class="text-[11px] text-zinc-400 leading-relaxed mt-2" data-i18n="v2-source-desc">
-              Google publishes this AppImage on its servers but doesn't link it on its download page. The AntigravityApp-AppImage repository downloads it from Google every few hours and only writes the update information into it; the application itself stays byte-for-byte Google's. Each release lists the checksums of Google's original files.
-            </p>
-            <a href={`https://github.com/${APP_REPO}`} class="inline-block text-[11px] text-purple-400 hover:text-purple-300 underline mt-2" target="_blank" rel="noopener noreferrer" data-i18n="v2-source-link">View the repository on GitHub</a>
-          </details>
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-2.5 mt-4">
-      <a
-        href={v2Release.downloadUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold py-3 px-4 rounded-xl shadow-lg shadow-purple-600/30 transition-all flex items-center justify-center space-x-2 active:scale-95 w-full"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-        </svg>
-        <span data-i18n="v2-btn" data-v2-version={v2Release.version}>Download v{v2Release.version} (x64)</span>
-      </a>
-      {v2Arm
-        ? <a href={v2Arm.downloadUrl} class="text-[11px] leading-4 text-zinc-500 hover:text-purple-300 text-center underline" target="_blank" rel="noopener noreferrer" data-i18n="v2-arm">Download for ARM64 (aarch64)</a>
-        : <a href={v2Release.releaseUrl} class="text-[11px] leading-4 text-zinc-500 hover:text-purple-300 text-center underline" target="_blank" rel="noopener noreferrer" data-i18n="release-link">Release notes and checksums</a>}
-      </div>
-    </div>
-
-    <!-- Card 2: Antigravity IDE (Full IDE - AppImage x64) -->
-    <div class="border border-zinc-800/80 rounded-2xl bg-gradient-to-b from-[#0e0e12] to-[#08080a] p-6 space-y-6 shadow-xl relative overflow-hidden flex flex-col justify-between group hover:border-blue-600/50 transition-all">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div class="w-12 h-12 rounded-xl bg-blue-950/60 border border-blue-800/40 flex items-center justify-center shrink-0 shadow-lg p-2 group-hover:scale-105 transition-transform">
-            <img src={`${import.meta.env.BASE_URL}images/Google-Antigravity-Icon-Full-Color.png`} alt="Antigravity IDE Logo" class="w-full h-full object-contain" />
-          </div>
-          <span class="text-[10px] bg-blue-950 text-blue-400 border border-blue-800/60 px-2 py-0.5 rounded-full font-mono font-semibold whitespace-nowrap" data-i18n="ide-tag">Full IDE</span>
+          ))}
         </div>
 
-        <div>
-          <h3 class="text-xl font-bold text-white tracking-tight">
-            Antigravity IDE <a href={ideRelease.releaseUrl} class="text-blue-400 hover:text-blue-300" target="_blank" rel="noopener noreferrer">v{ideRelease.version}</a>
-          </h3>
-          <p class="text-[10px] text-zinc-500 font-mono mt-1">
-            <span data-i18n="built-label">Built on</span> <time datetime={ideRelease.builtOn}>{ideRelease.builtOn}</time>
-          </p>
-          <p class="text-xs text-zinc-400 mt-2 leading-relaxed" data-i18n="ide-desc">
-            Complete development environment for Linux. Google doesn't ship an AppImage of the IDE, so the community builds this 64-bit portable AppImage from Google's official Linux release.
-          </p>
-        </div>
-
-        <!-- Format, Architecture & Visible SHA-256 -->
-        <div class="space-y-2.5 font-mono text-xs pt-2">
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div class="bg-[#050507] border border-zinc-800/80 p-2.5 rounded-lg">
-              <span class="text-zinc-500 block text-[10px] uppercase tracking-wider mb-0.5" data-i18n="format-label">Format</span>
-              <span class="text-zinc-300 font-semibold font-mono">.AppImage</span>
-            </div>
-            <div class="bg-[#050507] border border-zinc-800/80 p-2.5 rounded-lg">
-              <span class="text-zinc-500 block text-[10px] uppercase tracking-wider mb-0.5" data-i18n="arch-label">Architecture</span>
-              <span class="text-zinc-300 font-semibold font-mono">x86_64 (64-bit)</span>
-            </div>
+        <!-- 5. Checksum o comando -->
+        <div class={`border p-3 rounded-xl flex flex-col gap-1.5 shadow-inner font-mono ${card.theme.box}`}>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5">
+              <svg class={`w-3.5 h-3.5 shrink-0 ${card.theme.accent}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={ICONS[card.box.icon]}></path>
+              </svg>
+              <span data-i18n={card.box.label.key}>{card.box.label.text}</span>
+            </span>
+            <button
+              data-hash={card.box.value}
+              class={`copy-btn text-[10px] border px-2 py-1 rounded-md transition-colors flex items-center gap-1 shrink-0 ${card.theme.copy}`}
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={ICONS.copy}></path>
+              </svg>
+              <span data-i18n="copy-btn-text">Copy</span>
+            </button>
           </div>
-
-          <div class="bg-[#050507] border border-zinc-800/90 p-3 rounded-xl space-y-1.5 shadow-inner">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                </svg>
-                <span data-i18n="sha256-x64-label">SHA-256 (x86_64)</span>
-              </span>
-              <button 
-                data-copy="sha256-appimage" 
-                data-hash={ideRelease.sha256}
-                class="copy-btn text-[10px] bg-blue-950/80 hover:bg-blue-800/80 text-blue-200 border border-blue-700/60 px-2 py-1 rounded-md transition-colors flex items-center gap-1"
-              >
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002-2V7a2 2 0 002-2h2m0 0h2a2 2 0 012 2v1h-4V7a2 2 0 012-2zm2 5h4m-4 4h4m-4 4h4"></path>
-                </svg>
-                <span data-i18n="copy-btn-text">Copy</span>
-              </button>
-            </div>
-            <div class="bg-[#030304] p-2 rounded border border-zinc-900 font-mono text-[10px] text-zinc-300 break-all select-all leading-tight">
-              {ideRelease.sha256}
-            </div>
+          <div class={`flex-1 p-2 rounded border text-[10px] break-all select-all leading-tight ${card.theme.inner}`}>
+            {card.box.value}
           </div>
         </div>
-      </div>
 
-      <div class="flex flex-col gap-2.5 mt-4">
-      <a
-        href={ideRelease.downloadUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-[#0066ff] hover:bg-blue-500 text-white text-xs font-semibold py-3 px-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center space-x-2 active:scale-95 w-full"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-        </svg>
-        <span data-i18n="ide-btn" data-release-version={ideRelease.version}>Download v{ideRelease.version} (x64)</span>
-      </a>
-      <a href={ideRelease.releaseUrl} class="text-[11px] leading-4 text-zinc-500 hover:text-blue-300 text-center underline" target="_blank" rel="noopener noreferrer" data-i18n="release-link">Release notes and checksums</a>
-      </div>
-    </div>
+        <!-- 6. Más información -->
+        <details class={`border p-3 rounded-xl self-start ${card.theme.box}`}>
+          <summary class={`text-[11px] font-semibold cursor-pointer select-none ${card.theme.accent}`} data-i18n={card.details.title.key}>{card.details.title.text}</summary>
+          <p class="text-[11px] text-zinc-400 leading-relaxed mt-2" data-i18n={card.details.body.key}>{card.details.body.text}</p>
+          <a href={card.details.link.href} class={`inline-block text-[11px] underline mt-2 ${card.theme.accent}`} target="_blank" rel="noopener noreferrer" data-i18n={card.details.link.key}>{card.details.link.text}</a>
+        </details>
 
-    <!-- Card 3: Antigravity CLI (Official Google Install) -->
-    <div class="border border-zinc-800/80 rounded-2xl bg-gradient-to-b from-[#0d1410] to-[#080a08] p-6 space-y-6 shadow-xl relative overflow-hidden flex flex-col justify-between group hover:border-emerald-600/50 transition-all">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div class="w-12 h-12 rounded-xl bg-emerald-950/60 border border-emerald-800/40 flex items-center justify-center shrink-0 shadow-lg p-2 group-hover:scale-105 transition-transform">
-            <img src={`${import.meta.env.BASE_URL}images/Antigravity_CLI.svg`} alt="Antigravity CLI Logo" class="w-full h-full object-contain" />
-          </div>
-          <span class="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800/60 px-2 py-0.5 rounded-full font-mono font-semibold whitespace-nowrap" data-i18n="cli-tag">Official Google</span>
+        <!-- 7. Acción principal y enlace secundario -->
+        <div class="flex flex-col gap-2.5 self-end pt-2">
+          {card.primary.href ? (
+            <a
+              href={card.primary.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`text-white text-xs font-semibold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 w-full ${card.theme.button}`}
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={ICONS[card.primary.icon]}></path>
+              </svg>
+              <span class="whitespace-nowrap" data-i18n={card.primary.label.key} data-release-version={card.primary.version}>{card.primary.label.text}</span>
+            </a>
+          ) : (
+            <button
+              data-text={card.primary.copy}
+              class={`copy-btn text-white text-xs font-semibold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 w-full ${card.theme.button}`}
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={ICONS[card.primary.icon]}></path>
+              </svg>
+              <span class="whitespace-nowrap" data-i18n={card.primary.label.key}>{card.primary.label.text}</span>
+            </button>
+          )}
+          <a href={card.secondary.href} class={`text-[11px] leading-4 text-zinc-500 text-center underline ${card.theme.link}`} target="_blank" rel="noopener noreferrer" data-i18n={card.secondary.key}>{card.secondary.text}</a>
         </div>
-
-        <div>
-          <h3 class="text-xl font-bold text-white tracking-tight">Antigravity CLI</h3>
-          <p class="text-xs text-zinc-400 mt-2 leading-relaxed" data-i18n="cli-desc">
-            Official command-line interface for Linux. Direct installation via official Google script.
-          </p>
-        </div>
-
-        <div class="bg-[#050806] border border-emerald-950/80 p-3 rounded-lg font-mono text-xs text-emerald-400">
-          <div class="text-[10px] text-zinc-500 mb-1" data-i18n="cli-cmd-label">Terminal Command:</div>
-          <code class="text-zinc-200 text-[11px] block break-all leading-relaxed select-all">curl -fsSL https://antigravity.google/cli/install.sh | bash</code>
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-2.5 mt-4">
-      <button 
-        data-copy="cli-official-script"
-        data-text="curl -fsSL https://antigravity.google/cli/install.sh | bash"
-        class="copy-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-3 px-4 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center space-x-2 active:scale-95 w-full"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002-2V7a2 2 0 002-2h2m0 0h2a2 2 0 012 2v1h-4V7a2 2 0 012-2zm2 5h4m-4 4h4m-4 4h4"></path>
-        </svg>
-        <span data-i18n="cli-btn">Copy Command</span>
-      </button>
-      <a href="https://antigravity.google/cli/install.sh" class="text-[11px] leading-4 text-zinc-500 hover:text-emerald-300 text-center underline" target="_blank" rel="noopener noreferrer" data-i18n="cli-script-link">View the install script</a>
-      </div>
-    </div>
-
+      </article>
+    ))}
   </div>
 
   <!-- Gear Lever AppImage Manager Recommendation Banner -->
